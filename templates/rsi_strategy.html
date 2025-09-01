@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <h1 class="text-center"><i class="bi bi-graph-up"></i> RSI Trading Strategy</h1>
+        <p class="text-center text-muted">Relative Strength Index Strategy Simulator (Testnet Only)</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4><i class="bi bi-gear"></i> Strategy Parameters</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="/rsi_strategy">
+                    <div class="mb-3">
+                        <label class="form-label">Cryptocurrency Pair</label>
+                        <select class="form-select" name="symbol">
+                            {% for symbol in ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'ADAUSDT', 'XRPUSDT', 'DOGEUSDT', 'DOTUSDT', 'LTCUSDT'] %}
+                            <option value="{{ symbol }}" {% if request.form.get('symbol', 'BTCUSDT') == symbol %}selected{% endif %}>{{ symbol }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">RSI Period</label>
+                        <input type="number" class="form-control" name="rsi_period" value="{{ request.form.get('rsi_period', 14) }}" min="5" max="50">
+                        <div class="form-text">Typically 14 periods</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Oversold Level</label>
+                        <input type="number" class="form-control" name="oversold" value="{{ request.form.get('oversold', 30) }}" min="0" max="50">
+                        <div class="form-text">Buy when RSI below this level</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Overbought Level</label>
+                        <input type="number" class="form-control" name="overbought" value="{{ request.form.get('overbought', 70) }}" min="50" max="100">
+                        <div class="form-text">Sell when RSI above this level</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Profit Target (%)</label>
+                        <input type="number" class="form-control" name="profit_target" value="{{ request.form.get('profit_target', 5) }}" min="1" max="50">
+                        <div class="form-text">Sell when price reaches this profit percentage</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Stop Loss (%)</label>
+                        <input type="number" class="form-control" name="stop_loss" value="{{ request.form.get('stop_loss', 3) }}" min="1" max="20">
+                        <div class="form-text">Sell when price drops below this loss percentage</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Investment Amount (USDT)</label>
+                        <input type="number" class="form-control" name="investment" value="{{ request.form.get('investment', 1000) }}" min="10" step="10">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Time Interval</label>
+                        <select class="form-select" name="interval">
+                            <option value="15m" {% if request.form.get('interval', '15m') == '15m' %}selected{% endif %}>15 min</option>
+                            <option value="30m" {% if request.form.get('interval', '30m') == '30m' %}selected{% endif %}>30 min</option>
+                            <option value="1h" {% if request.form.get('interval', '1h') == '1h' %}selected{% endif %}>1 Hour</option>
+                            <option value="4h" {% if request.form.get('interval', '4h') == '4h' %}selected{% endif %}>4 Hours</option>
+                            <option value="1d" {% if request.form.get('interval', '1d') == '1d' %}selected{% endif %}>1 Day</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-calculator"></i> Simulate Strategy
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if strategy_results and strategy_results.trades %}
+<div class="card mt-4">
+    <div class="card-header bg-success text-white">
+        <h4><i class="bi bi-bar-chart"></i> Performance Summary</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-6">
+                <div class="text-center p-3 bg-light rounded">
+                    <h5>Initial Investment</h5>
+                    <h4 class="text-primary">${{ "%.2f"|format(request.form.get('investment', 1000)|float) }}</h4>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="text-center p-3 bg-light rounded">
+                    <h5>Final Equity</h5>
+                    <h4 class="{% if strategy_results.total_return > 0 %}text-success{% else %}text-danger{% endif %}">
+                        ${{ "%.2f"|format(strategy_results.final_equity) }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add Profit Target and Stop Loss Prices -->
+        {% for trade in strategy_results.trades if trade.action == 'BUY' %}
+        <div class="row mt-3">
+            <div class="col-6">
+                <div class="text-center p-2 bg-info text-white rounded">
+                    <h6>10% Profit Target</h6>
+                    <h5>${{ "%.2f"|format(trade.price * 1.10) }}</h5>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="text-center p-2 bg-warning text-dark rounded">
+                    <h6>3% Stop Loss</h6>
+                    <h5>${{ "%.2f"|format(trade.price * 0.97) }}</h5>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <div class="mt-3">
+            <h6>Strategy Return: <span class="{% if strategy_results.total_return > 0 %}text-success{% else %}text-danger{% endif %}">{{ "%.2f"|format(strategy_results.total_return) }}%</span></h6>
+            <h6>Buy & Hold Return: <span class="{% if strategy_results.buy_hold_return > 0 %}text-success{% else %}text-danger{% endif %}">{{ "%.2f"|format(strategy_results.buy_hold_return) }}%</span></h6>
+            <h6>Number of Trades: {{ strategy_results.trades|length }}</h6>
+        </div>
+    </div>
+</div>
+{% endif %}
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4><i class="bi bi-info-circle"></i> RSI Strategy Explanation</h4>
+            </div>
+            <div class="card-body">
+                <h5>What is RSI?</h5>
+                <p>The Relative Strength Index (RSI) is a momentum oscillator that measures the speed and change of price movements. It oscillates between 0 and 100.</p>
+                
+                <h5>Strategy Rules:</h5>
+                <ul>
+                    <li><strong>Buy Signal:</strong> When RSI falls below {{ request.form.get('oversold', 30) }} (oversold condition)</li>
+                    <li><strong>Sell Signal:</strong> When RSI rises above {{ request.form.get('overbought', 70) }} (overbought condition)</li>
+                    <li>Trade with 100% of available funds</li>
+                </ul>
+                
+                <h5>Example:</h5>
+                <p>If RSI drops to 28 (below oversold 30), we buy. If it then rises to 75 (above overbought 70), we sell for profit.</p>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="bi bi-exclamation-triangle"></i> Risk Warning</h6>
+                    <p class="mb-0">This is a simulation for educational purposes. Past performance doesn't guarantee future results. Always do your own research.</p>
+                </div>
+            </div>
+        </div>
+
+        {% if chart_json %}
+        <div class="card mt-4">
+            <div class="card-header bg-dark text-white">
+                <h4><i class="bi bi-graph-up"></i> Price Chart with RSI & Signals</h4>
+            </div>
+            <div class="card-body">
+                <div id="chart" style="height: 500px;"></div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if strategy_results and strategy_results.trades %}
+<div class="card mt-4">
+    <div class="card-header bg-secondary text-white">
+        <h4><i class="bi bi-list-check"></i> Trade History</h4>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+            <table class="table table-sm table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Action</th>
+                        <th>Price</th>
+                        <th>RSI</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trade in strategy_results.trades %}
+                    <tr class="{% if trade.action == 'BUY' %}table-success{% else %}table-danger{% endif %}">
+                        <td>{{ trade.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td><strong>{{ trade.action }}</strong></td>
+                        <td>${{ "%.2f"|format(trade.price) }}</td>
+                        <td>{{ "%.2f"|format(trade.rsi) }}</td>
+                        <td>
+                            <small>{{ trade.reason }}</small>
+                            {% if trade.action == 'BUY' %}
+                            <br>
+                            <small class="text-info">Profit Target: ${{ "%.2f"|format(trade.price * (1 + profit_target/100)) }}</small>
+                            <br>
+                            <small class="text-warning">Stop Loss: ${{ "%.2f"|format(trade.price * (1 - stop_loss/100)) }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+    </div>
+</div>
+
+{% if chart_json %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var chart = {{ chart_json|safe }};
+        Plotly.newPlot('chart', chart.data, chart.layout);
+    });
+</script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+{% endif %}
+
+{% endblock %}

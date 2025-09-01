@@ -1,0 +1,157 @@
+{% extends "base.html" %} {% block content %}
+<div class="row">
+  <div class="col-12 mb-4">
+    <h1 class="text-center"><i class="bi bi-robot"></i> Automated Trading</h1>
+    <p class="text-center text-muted">
+      Execute RSI strategy on Binance Testnet
+    </p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-primary text-white">
+        <h4><i class="bi bi-gear"></i> Trading Parameters</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="/automated_trading">
+          <div class="mb-3">
+            <label class="form-label">Cryptocurrency Pair</label>
+            <select class="form-select" name="symbol" required>
+              {% for symbol in symbols %}
+              <option value="{{ symbol }}">{{ symbol }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">RSI Period</label>
+            <input
+              type="number"
+              class="form-control"
+              name="rsi_period"
+              value="14"
+              min="5"
+              max="50"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Oversold Level</label>
+            <input
+              type="number"
+              class="form-control"
+              name="oversold"
+              value="30"
+              min="0"
+              max="50"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Overbought Level</label>
+            <input
+              type="number"
+              class="form-control"
+              name="overbought"
+              value="70"
+              min="50"
+              max="100"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Investment Amount (USDT)</label>
+            <input
+              type="number"
+              class="form-control"
+              name="investment"
+              value="100"
+              min="10"
+              step="10"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-play-circle"></i> Execute Trade
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    {% if trading_result %}
+    <div class="card mb-4">
+      <div
+        class="card-header {% if trading_result.action == 'BUY' %}bg-success{% elif trading_result.action == 'SELL' %}bg-danger{% else %}bg-info{% endif %} text-white"
+      >
+        <h4><i class="bi bi-activity"></i> Trading Result</h4>
+      </div>
+      <div class="card-body">
+        {% if trading_result.error %}
+        <div class="alert alert-danger">
+          <h5><i class="bi bi-exclamation-triangle"></i> Error</h5>
+          <p>{{ trading_result.error }}</p>
+        </div>
+        {% else %}
+        <div
+          class="alert alert-{% if trading_result.action == 'BUY' %}success{% elif trading_result.action == 'SELL' %}danger{% else %}info{% endif %}"
+        >
+          <h5>Action: {{ trading_result.action }}</h5>
+          <p>RSI: {{ "%.2f"|format(trading_result.rsi) }}</p>
+          <p>Price: ${{ "%.2f"|format(trading_result.price) }}</p>
+          {% if trading_result.quantity %}
+          <p>Quantity: {{ "%.6f"|format(trading_result.quantity) }}</p>
+          {% endif %}
+          <p>{{ trading_result.reason }}</p>
+        </div>
+
+        {% if trading_result.order_result %}
+        <h6>Order Details:</h6>
+        <pre>{{ trading_result.order_result|tojson(indent=2) }}</pre>
+        {% endif %} {% endif %}
+      </div>
+    </div>
+    {% endif %} {% if balance %}
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <h4><i class="bi bi-wallet2"></i> Testnet Balance</h4>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Free</th>
+                <th>Locked</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for asset in balance %} {% if (asset.free|float) > 0 or
+              (asset.locked|float) > 0 %}
+              <tr>
+                <td><strong>{{ asset.asset }}</strong></td>
+                <td>{{ asset.free }}</td>
+                <td>{{ asset.locked }}</td>
+                <td>
+                  {{ "%.8f"|format((asset.free|float) + (asset.locked|float)) }}
+                </td>
+              </tr>
+              {% endif %} {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

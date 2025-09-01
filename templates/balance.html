@@ -1,0 +1,262 @@
+{% extends "base.html" %} {% block content %}
+<div class="row">
+  <div class="col-12 mb-4">
+    <h1 class="text-center"><i class="bi bi-wallet2"></i> Binance Balances</h1>
+    <p class="text-center text-muted">
+      Live and Testnet balances with current prices
+    </p>
+    {% if results.live.success and results.live.usdt_inr_rate %}
+    <p class="text-center text-muted">
+      USDT/INR Rate: ₹{{ "%.2f"|format(results.live.usdt_inr_rate) }}
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="network-header">
+        <h3><i class="bi bi-server"></i> Live Network</h3>
+        {% if results.live.success %}
+        <h5>
+          Total: ${{ "%.2f"|format(results.live.total_usdt_value) }} | ₹{{
+          "%.2f"|format(results.live.total_inr_value) }}
+        </h5>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if results.live.error %}
+        <div class="alert alert-danger">
+          <h5><i class="bi bi-exclamation-triangle"></i> Error</h5>
+          <p class="mb-0">{{ results.live.error }}</p>
+        </div>
+        {% elif results.live.success %}
+        <h5>Total Assets: {{ results.live.total_assets }}</h5>
+        <div
+          class="table-responsive"
+          style="max-height: 500px; overflow-y: auto"
+        >
+          <table class="table table-hover table-striped">
+            <thead class="sticky-top" style="background-color: #f8f9fa">
+              <tr>
+                <th>Asset</th>
+                <th>Total</th>
+                <th>Price (USDT)</th>
+                <th>Price (INR)</th>
+                <th>Value (USDT)</th>
+                <th>Value (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for balance in results.live.balances %}
+              <tr>
+                <td><strong>{{ balance.asset }}</strong></td>
+                <td
+                  class="{% if balance.total > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  {{ balance.total|round(8) }}
+                </td>
+                <td>
+                  ${{ "%.8f"|format(balance.usdt_price) if balance.usdt_price >
+                  0 else "N/A" }}
+                </td>
+                <td>
+                  ₹{{ "%.2f"|format(balance.inr_price) if balance.inr_price > 0
+                  else "N/A" }}
+                </td>
+                <td
+                  class="{% if balance.usdt_value > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  ${{ "%.2f"|format(balance.usdt_value) }}
+                </td>
+                <td
+                  class="{% if balance.inr_value > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  ₹{{ "%.2f"|format(balance.inr_value) }}
+                </td>
+              </tr>
+              {% endfor %} {% if results.live.total_usdt_value > 0 %}
+              <tr class="table-success">
+                <td><strong>TOTAL</strong></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                  <strong
+                    >${{ "%.2f"|format(results.live.total_usdt_value) }}</strong
+                  >
+                </td>
+                <td>
+                  <strong
+                    >₹{{ "%.2f"|format(results.live.total_inr_value) }}</strong
+                  >
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="testnet-header">
+        <h3><i class="bi bi-code-slash"></i> Test Network</h3>
+        {% if results.testnet.success %}
+        <h5>
+          Total: ${{ "%.2f"|format(results.testnet.total_usdt_value) }} | ₹{{
+          "%.2f"|format(results.testnet.total_inr_value) }}
+        </h5>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if results.testnet.error %}
+        <div class="alert alert-danger">
+          <h5><i class="bi bi-exclamation-triangle"></i> Error</h5>
+          <p class="mb-0">{{ results.testnet.error }}</p>
+        </div>
+        {% elif results.testnet.success %}
+        <h5>Total Assets: {{ results.testnet.total_assets }}</h5>
+        <div
+          class="table-responsive"
+          style="max-height: 500px; overflow-y: auto"
+        >
+          <table class="table table-hover table-striped">
+            <thead class="sticky-top" style="background-color: #f8f9fa">
+              <tr>
+                <th>Asset</th>
+                <th>Total</th>
+                <th>Price (USDT)</th>
+                <th>Price (INR)</th>
+                <th>Value (USDT)</th>
+                <th>Value (INR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for balance in results.testnet.balances %}
+              <tr>
+                <td><strong>{{ balance.asset }}</strong></td>
+                <td
+                  class="{% if balance.total > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  {{ balance.total|round(8) }}
+                </td>
+                <td>
+                  ${{ "%.8f"|format(balance.usdt_price) if balance.usdt_price >
+                  0 else "N/A" }}
+                </td>
+                <td>
+                  ₹{{ "%.2f"|format(balance.inr_price) if balance.inr_price > 0
+                  else "N/A" }}
+                </td>
+                <td
+                  class="{% if balance.usdt_value > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  ${{ "%.2f"|format(balance.usdt_value) }}
+                </td>
+                <td
+                  class="{% if balance.inr_value > 0 %}balance-positive{% else %}balance-zero{% endif %}"
+                >
+                  ₹{{ "%.2f"|format(balance.inr_value) }}
+                </td>
+              </tr>
+              {% endfor %} {% if results.testnet.total_usdt_value > 0 %}
+              <tr class="table-success">
+                <td><strong>TOTAL</strong></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>
+                  <strong
+                    >${{ "%.2f"|format(results.testnet.total_usdt_value)
+                    }}</strong
+                  >
+                </td>
+                <td>
+                  <strong
+                    >₹{{ "%.2f"|format(results.testnet.total_inr_value)
+                    }}</strong
+                  >
+                </td>
+              </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Update the form section at the bottom -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h4><i class="bi bi-key"></i> Update API Keys</h4>
+        <p class="text-muted">
+          Enter your API keys to check balances. Keys are only used for this
+          session.
+        </p>
+        <form method="POST" action="/check_balance">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Live Network API Key</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  name="live_api_key"
+                  placeholder="Enter your Live API Key"
+                  value="{{ api_keys.live_api_key if api_keys.live_api_key else '' }}"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Live Network API Secret</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  name="live_api_secret"
+                  placeholder="Enter your Live API Secret"
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Testnet API Key</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  name="testnet_api_key"
+                  placeholder="Enter your Testnet API Key"
+                  value="{{ api_keys.testnet_api_key if api_keys.testnet_api_key else '' }}"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Testnet API Secret</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  name="testnet_api_secret"
+                  placeholder="Enter your Testnet API Secret"
+                />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-arrow-repeat"></i> Update Keys and Refresh
+          </button>
+          <a href="/" class="btn btn-secondary">
+            <i class="bi bi-house"></i> Back to Home
+          </a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

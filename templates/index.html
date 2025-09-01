@@ -1,0 +1,71 @@
+{% extends "base.html" %} {% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body text-center p-5">
+        <h1 class="card-title mb-4">
+          <i class="bi bi-wallet2"></i> Check Your Binance Balances
+        </h1>
+        <p class="card-text mb-4">
+          View your Live and Testnet Binance balances in one place. Your API
+          keys are never stored on our server.
+        </p>
+
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">
+                  <i class="bi bi-server"></i> Live Network
+                </h5>
+                <p class="card-text">Check your actual Binance.com balances</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-body">
+                <h5 class="card-title">
+                  <i class="bi bi-code-slash"></i> Test Network
+                </h5>
+                <p class="card-text">
+                  Check your testnet.binance.vision balances
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <h5><i class="bi bi-shield-exclamation"></i> Security First</h5>
+          <p class="mb-0">
+            For security, we recommend using API keys with read-only
+            permissions. Never enable withdrawal permissions for API keys used
+            on websites.
+          </p>
+        </div>
+
+        <a href="/check_balance" class="btn btn-primary btn-lg mt-3">
+          <i class="bi bi-arrow-right"></i> Check Balances Now
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Add this card to the existing content -->
+<div class="row mt-4">
+  <div class="col-md-6 offset-md-3">
+    <div class="card">
+      <div class="card-body text-center">
+        <h4><i class="bi bi-graph-up"></i> New: RSI Trading Strategy</h4>
+        <p>
+          Test our RSI-based trading strategy simulation with historical data
+        </p>
+        <a href="/rsi_strategy" class="btn btn-outline-primary">
+          <i class="bi bi-rocket"></i> Try RSI Strategy
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
